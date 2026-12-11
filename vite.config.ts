@@ -1,8 +1,7 @@
 import react from '@vitejs/plugin-react';
 import { defineConfig } from 'vite';
-import { app } from './server/app.js';
 
-function attachApiMiddleware(server: {
+async function attachApiMiddleware(server: {
   middlewares: {
     use: (
       handler: (
@@ -13,6 +12,7 @@ function attachApiMiddleware(server: {
     ) => void;
   };
 }) {
+  const { app } = await import('./server/app.js');
   server.middlewares.use((req, res, next) => {
     if (req.url && req.url.startsWith('/api')) {
       app(req, res, next);
@@ -28,11 +28,11 @@ export default defineConfig({
     react(),
     {
       name: 'vayu-backend-api',
-      configureServer(server) {
-        attachApiMiddleware(server);
+      async configureServer(server) {
+        await attachApiMiddleware(server);
       },
-      configurePreviewServer(server) {
-        attachApiMiddleware(server);
+      async configurePreviewServer(server) {
+        await attachApiMiddleware(server);
       },
     },
   ],

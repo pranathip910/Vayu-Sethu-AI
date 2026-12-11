@@ -1,15 +1,34 @@
 import { DatabaseSync } from 'node:sqlite';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 
-// Ensure data directory exists
-const dataDir = path.resolve(process.cwd(), 'data');
-if (!fs.existsSync(dataDir)) {
-  fs.mkdirSync(dataDir, { recursive: true });
+// On Vercel serverless functions, process.cwd() is read-only; use /tmp instead.
+const defaultDataDir = process.env.VAYU_DATA_DIR
+  ? path.resolve(process.env.VAYU_DATA_DIR)
+  : process.env.VERCEL
+    ? path.join(os.tmpdir(), 'vayu-sethu-data')
+    : path.resolve(process.cwd(), 'data');
+
+let db;
+let dbStorageMode = 'SQLite (node:sqlite) Active';
+
+try {
+  if (!fs.existsSync(defaultDataDir)) {
+    fs.mkdirSync(defaultDataDir, { recursive: true });
+  }
+  const dbPath = path.join(defaultDataDir, 'vayusethu.db');
+  db = new DatabaseSync(dbPath);
+  if (process.env.VERCEL) {
+    dbStorageMode = 'SQLite (node:sqlite, ephemeral /tmp)';
+  }
+} catch (err) {
+  console.warn('[DB] Falling back to in-memory SQLite:', err.message);
+  db = new DatabaseSync(':memory:');
+  dbStorageMode = 'SQLite (node:sqlite, in-memory fallback)';
 }
 
-const dbPath = path.join(dataDir, 'vayusethu.db');
-const db = new DatabaseSync(dbPath);
+export { dbStorageMode };
 
 // Initialize database schema
 db.exec(`

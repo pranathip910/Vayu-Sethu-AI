@@ -13,7 +13,8 @@ import {
   deleteReminderById,
   getAllExposureLogs,
   addExposureLog,
-  deleteExposureLogById
+  deleteExposureLogById,
+  dbStorageMode
 } from './db.js';
 import { fetchLiveAirQuality, fetchLiveStations, BENGALURU_COORDS } from './airQuality.js';
 import { geocodeLocation, planRouteAlternatives } from './routing.js';
@@ -34,7 +35,7 @@ app.get('/api/health', (req, res) => {
     geminiConfigured: Boolean(getGeminiApiKey()),
     googlePlacesConfigured: Boolean(process.env.GOOGLE_MAPS_API_KEY || process.env.GOOGLE_PLACES_API_KEY),
     waqiConfigured: Boolean(process.env.WAQI_TOKEN || process.env.VITE_WAQI_TOKEN),
-    database: 'SQLite (node:sqlite) Active',
+    database: dbStorageMode,
   });
 });
 
